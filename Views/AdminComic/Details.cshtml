@@ -1,0 +1,73 @@
+﻿@model Group4_ReadingComicWeb.Models.Comic
+
+@{
+    ViewData["Title"] = "Comic Details";
+    ViewData["Breadcrumb"] = "Details";
+    Layout = "_AdminLayout";
+}
+
+<div class="page-header">
+    <div class="page-header-left">
+        <h1>@Model.Title</h1>
+        <p>Detailed information and statistics for this comic.</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="@Url.Action("Index")" class="btn btn-outline">Back to List</a>
+        
+    </div>
+</div>
+
+<div class="admin-grid" style="display: grid; grid-template-columns: 300px 1fr; gap: 24px;">
+    <div class="data-card">
+        <img src="@Model.CoverImage" alt="Cover" style="width: 100%; border-radius: 8px; margin-bottom: 16px;">
+        <div style="margin-bottom: 12px;">
+            <label style="font-size: 0.75rem; color: var(--text-muted); display: block;">Status</label>
+            <span class="badge @(Model.Status == "Published" ? "badge-success" : "badge-warning")">@Model.Status</span>
+        </div>
+        <div style="margin-bottom: 12px;">
+            <label style="font-size: 0.75rem; color: var(--text-muted); display: block;">Total Views</label>
+            <div style="font-weight: 600;"><i class="ph ph-eye"></i> @Model.ViewCount.ToString("N0")</div>
+        </div>
+        <div>
+            <label style="font-size: 0.75rem; color: var(--text-muted); display: block;">Created At</label>
+            <div style="font-weight: 600;"><i class="ph ph-calendar"></i> @Model.CreatedAt.ToString("MMM dd, yyyy")</div>
+        </div>
+    </div>
+
+    <div class="data-card">
+        <h3 class="data-card-title">Description</h3>
+        <p style="color: var(--text-primary); line-height: 1.6; margin-bottom: 24px;">@Model.Description</p>
+
+        <h3 class="data-card-title">Metadata</h3>
+        <table class="data-table">
+            <tr>
+                <td style="width: 150px; color: var(--text-muted);">Author</td>
+                <td style="font-weight: 600;">@Model.Author?.Username</td>
+            </tr>
+            <tr>
+                <td style="color: var(--text-muted);">Tags</td>
+                <td>
+                    @foreach (var tag in Model.ComicTags)
+                    {
+                        <span class="badge" style="background: var(--bg-secondary); margin-right: 4px;">@tag.Tag.TagName</span>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <td style="color: var(--text-muted);">Total Chapters</td>
+                <td>@Model.Chapters.Count Chapters</td>
+            </tr>
+        </table>
+
+        <h3 class="data-card-title" style="margin-top: 24px;">Recent Chapters</h3>
+        <ul style="list-style: none; padding: 0;">
+            @foreach (var ch in Model.Chapters.OrderByDescending(c => c.CreatedAt).Take(5))
+            {
+                <li style="padding: 10px 0; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between;">
+                    <span>Chapter @ch.ChapterNumber: @ch.Title</span>
+                    <span style="color: var(--text-muted); font-size: 0.85rem;">@ch.CreatedAt.ToShortDateString()</span>
+                </li>
+            }
+        </ul>
+    </div>
+</div>
